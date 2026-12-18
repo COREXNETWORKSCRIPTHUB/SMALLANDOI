@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Squarefivecolors v1.0</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:system-ui,sans-serif;background:#0b1020;color:#f1f5f9;min-height:100vh;padding:12px}
+.top{max-width:960px;margin:0 auto 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:#141d34;border:1px solid #26324f;border-radius:14px;padding:10px 14px}
+.brand{font-weight:800;font-size:1.05rem}.brand span{color:#38bdf8;font-size:.78rem}
+.nav{display:flex;gap:6px;flex-wrap:wrap}
+button{border:1px solid #334155;background:#1e293b;color:#f8fafc;border-radius:10px;padding:7px 12px;font:inherit;font-weight:700;cursor:pointer}
+button:hover{border-color:#38bdf8}
+button.active,.primary{background:linear-gradient(135deg,#38bdf8,#6366f1);color:#0b1020;border-color:transparent}
+.warn{background:#facc15;color:#1c1917;border-color:transparent}
+.ok{background:#22c55e;color:#052e16;border-color:transparent}
+.wrap{max-width:960px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:760px){.wrap{grid-template-columns:1fr}}
+.card{background:#141d34;border:1px solid #26324f;border-radius:16px;padding:14px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.timer{font-size:1.35rem;font-weight:800;color:#38bdf8;font-variant-numeric:tabular-nums}
+.stage{height:300px;border-radius:14px;background:radial-gradient(circle,#1e293b,#090d1a);border:1px solid #26324f;display:flex;align-items:center;justify-content:center;perspective:900px;overflow:hidden;touch-action:none;cursor:grab;position:relative;user-select:none}
+.world{transform-style:preserve-3d;position:relative;width:0;height:0}
+.pivot{transform-style:preserve-3d;position:absolute;width:0;height:0}
+.cubie{position:absolute;transform-style:preserve-3d}
+.cface{position:absolute;background:#0f141e;border-radius:5px;padding:3px}
+.stk{width:100%;height:100%;border-radius:5px;box-shadow:inset 0 2px 4px rgba(255,255,255,.25),inset 0 -2px 4px rgba(0,0,0,.25);cursor:pointer}
+.hint{position:absolute;bottom:8px;font-size:.72rem;color:#94a3b8;background:#0b1020cc;padding:3px 9px;border-radius:99px;pointer-events:none}
+.moves{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:10px}
+@media(max-width:460px){.moves{grid-template-columns:repeat(4,1fr)}}
+.score{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sbox{background:#0b1020;border:1px solid #26324f;border-radius:10px;padding:10px}
+.sbox small{color:#94a3b8;display:block;font-weight:600}.sbox b{font-size:1.15rem;color:#facc15}
+.pal{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+.sw{display:flex;align-items:center;gap:6px;padding:8px;font-size:.82rem}
+.sw.sel{border:2px solid #fff;box-shadow:0 0 0 2px #38bdf8}
+.dot{width:20px;height:20px;border-radius:5px;flex-shrink:0}
+.net{display:grid;grid-template-columns:repeat(4,auto);gap:5px;justify-content:center;background:#0b1020;padding:10px;border-radius:10px;margin-bottom:10px}
+.nf{display:grid;gap:2px;background:#111827;padding:3px;border-radius:5px}
+.ns{width:22px;height:22px;border-radius:3px;border:0;cursor:pointer;padding:0}
+.msg{padding:9px 12px;border-radius:10px;font-size:.86rem;font-weight:700;margin:8px 0;display:none}
+.msg.show{display:block;background:#1e293b;border:1px solid #38bdf8}
+.msg.good{background:#14532d;border-color:#22c55e;color:#bbf7d0}
+.msg.bad{background:#7f1d1d;border-color:#ef4444;color:#fecaca}
+.hide{display:none!important}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;max-height:110px;overflow:auto}
+.chip{font-size:.75rem;padding:3px 7px;border-radius:6px;background:#0b1020;border:1px solid #334155}
+.chip.cur{background:#38bdf8;color:#0b1020;font-weight:800}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="brand">Squarefivecolors <span>v1.0</span></div>
+  <div class="nav">
+    <button id="t-house" class="active" onclick="showTab('house')">house</button>
+    <button id="t-solve" onclick="showTab('solve')">Solve Rubik's Cube</button>
+    <button id="btn-lang" onclick="toggleLang()">EN/TH</button>
+  </div>
+</div>
+
+<!-- HOUSE -->
+<div id="p-house" class="wrap">
+  <div class="card">
+    <div class="row">
+      <div>
+        <button id="ps3" class="active" onclick="setPlaySize(3)">3×3</button>
+        <button id="ps2" onclick="setPlaySize(2)">2×2</button>
+      </div>
+      <div class="timer" id="timer">จับเวลา: ยังไม่มี</div>
+    </div>
+    <div class="row">
+      <button id="btn-start" class="primary" onclick="onStart()">เริ่ม</button>
+      <button id="btn-reset" onclick="resetPlay()">รีเซ็ต</button>
+      <button id="btn-dir" onclick="toggleDir()">↻ CW</button>
+    </div>
+    <div id="p-msg" class="msg"></div>
+    <div class="stage" id="play-stage">
+      <div class="world" id="play-cube"></div>
+      <div class="hint" id="h-drag">แตะหน้าเพื่อหมุน · ลากพื้นหลังหมุนมุมมอง 3D</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="row"><strong id="lbl-ctrl">ปุ่มขยับรูบิคไปมา</strong><button onclick="undoPlay()">↶ Undo</button></div>
+    <div class="moves" id="move-btns"></div>
+    <div class="row"><strong id="lbl-score">คะแนนความเร็ว</strong><button onclick="clearScores()">ล้างสถิติ</button></div>
+    <div class="score">
+      <div class="sbox"><small>3×3</small><b id="best3">ยังไม่มี</b></div>
+      <div class="sbox"><small>2×2</small><b id="best2">ยังไม่มี</b></div>
+    </div>
+  </div>
+</div>
+
+<!-- SOLVE -->
+<div id="p-solve" class="wrap hide">
+  <div class="card">
+    <div class="row">
+      <div>
+        <button id="ss3" class="active" onclick="setSolveSize(3)">3×3</button>
+        <button id="ss2" onclick="setSolveSize(2)">2×2</button>
+      </div>
+      <div>
+        <button onclick="sampleSolve()">🎲 สุ่มตัวอย่าง</button>
+        <button onclick="resetSolve()">รีเซ็ตสี</button>
+      </div>
+    </div>
+    <div class="stage" id="solve-stage">
+      <div class="world" id="solve-cube"></div>
+      <div class="hint" id="h-paint">คลิกระบายสี · ลากหมุนมุมมอง 3D</div>
+    </div>
+    <div id="s-ready" class="msg good">
+      <div id="ready-txt">เสร็จแล้วดูเลย!</div>
+      <button id="btn-watch" class="ok" style="margin-top:6px" onclick="playSolution()">▶ เสร็จแล้วดูเลย!</button>
+      <div class="chips" id="sol-chips"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="row"><strong id="lbl-pal">แสดงสี (เลือกสี)</strong></div>
+    <div class="pal" id="pal"></div>
+    <div class="net" id="net"></div>
+    <div id="s-err" class="msg bad"></div>
+    <button id="btn-solve" class="warn" style="width:100%;padding:12px;font-size:1rem" onclick="startSolve()">เริ่มแก้</button>
+  </div>
+</div>
+
+<script>
+const F=['U','R','F','D','L','B'],FM={U:0,R:1,F:2,D:3,L:4,B:5};
+const COL=[
+ {h:'#f8fafc',th:'ขาว',en:'White'},{h:'#ef4444',th:'แดง',en:'Red'},
+ {h:'#22c55e',th:'เขียว',en:'Green'},{h:'#facc15',th:'เหลือง',en:'Yellow'},
+ {h:'#f97316',th:'ส้ม',en:'Orange'},{h:'#3b82f6',th:'น้ำเงิน',en:'Blue'}
+];
+let lang='th',tapCCW=false;
+const solved=n=>[0,1,2,3,4,5].map(c=>Array(n*n).fill(c));
+const clone=s=>s.map(f=>f.slice());
+const isSol=s=>s.every(f=>f.every(c=>c===f[0]));
+const rotCW=(f,n)=>{let r=Array(n*n);for(let i=0;i<n;i++)for(let j=0;j<n;j++)r[j*n+n-1-i]=f[i*n+j];return r};
+const gR=(f,n,r,v)=>{let a=[];for(let c=0;c<n;c++)a.push(f[r*n+c]);return v?a.reverse():a};
+const sR=(f,n,r,a)=>{for(let c=0;c<n;c++)f[r*n+c]=a[c]};
+const gC=(f,n,c,v)=>{let a=[];for(let r=0;r<n;r++)a.push(f[r*n+c]);return v?a.reverse():a};
+const sC=(f,n,c,a)=>{for(let r=0;r<n;r++)f[r*n+c]=a[r]};
+function mvCW(st,n,fi){
+ let s=clone(st),L=n-1;s[fi]=rotCW(st[fi],n);
+ if(fi==0){sR(s[4],n,0,gR(st[2],n,0));sR(s[5],n,0,gR(st[4],n,0));sR(s[1],n,0,gR(st[5],n,0));sR(s[2],n,0,gR(st[1],n,0))}
+ else if(fi==3){sR(s[1],n,L,gR(st[2],n,L));sR(s[5],n,L,gR(st[1],n,L));sR(s[4],n,L,gR(st[5],n,L));sR(s[2],n,L,gR(st[4],n,L))}
+ else if(fi==2){sC(s[1],n,0,gR(st[0],n,L));sR(s[3],n,0,gC(st[1],n,0,1));sC(s[4],n,L,gR(st[3],n,0));sR(s[0],n,L,gC(st[4],n,L,1))}
+ else if(fi==5){sC(s[4],n,0,gR(st[0],n,0,1));sR(s[3],n,L,gC(st[4],n,0));sC(s[1],n,L,gR(st[3],n,L,1));sR(s[0],n,0,gC(st[1],n,L))}
+ else if(fi==1){sC(s[0],n,L,gC(st[2],n,L));sC(s[5],n,0,gC(st[0],n,L,1));sC(s[3],n,L,gC(st[5],n,0,1));sC(s[2],n,L,gC(st[3],n,L))}
+ else{sC(s[2],n,0,gC(st[0],n,0));sC(s[3],n,0,gC(st[2],n,0));sC(s[5],n,L,gC(st[3],n,0,1));sC(s[0],n,0,gC(st[5],n,L,1))}
+ return s;
+}
+function mv(st,n,m){let fi=FM[m[0]],s=mvCW(st,n,fi);if(m[1]=='2')s=mvCW(s,n,fi);else if(m[1]=="'")s=mvCW(mvCW(s,n,fi),n,fi);return s}
+const inv=m=>m[1]=='2'?m:m[1]=="'"?m[0]:m[0]+"'";
+const sIdx=(n,x,y,z,f)=>{let L=n-1;return f==0?z*n+x:f==3?(L-z)*n+x:f==2?y*n+x:f==5?y*n+L-x:f==4?y*n+z:y*n+L-z};
+const axisInfo=c=>({U:{a:'Y',s:-1,m:p=>p.y==0},D:{a:'Y',s:1,m:(p,n)=>p.y==n-1},R:{a:'X',s:1,m:(p,n)=>p.x==n-1},L:{a:'X',s:-1,m:p=>p.x==0},F:{a:'Z',s:1,m:(p,n)=>p.z==n-1},B:{a:'Z',s:-1,m:p=>p.z==0}}[c]);
+
+class C3D{
+ constructor(el,st,cb,paint){this.el=el;this.st=st;this.n=3;this.s=solved(3);this.rx=-26;this.ry=-36;this.cb=cb;this.paint=paint;this.cam();this.orbit();this.draw()}
+ cam(){this.el.style.transform=`rotateX(${this.rx}deg) rotateY(${this.ry}deg)`}
+ orbit(){
+  let dn=0,sx=0,sy=0,ax=0,ay=0;this.dr=0;
+  this.st.onpointerdown=e=>{dn=1;this.dr=0;sx=e.clientX;sy=e.clientY;ax=this.rx;ay=this.ry};
+  this.st.onpointermove=e=>{if(!dn)return;let dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)+Math.abs(dy)>5)this.dr=1;this.ry=ay+dx*.6;this.rx=Math.max(-85,Math.min(85,ax-dy*.6));this.cam()};
+  window.addEventListener('pointerup',()=>dn=0);
+ }
+ draw(piv){
+  this.el.innerHTML='';let n=this.n,sz=n==3?54:72,hf=sz/2,of=(n-1)/2,p=document.createElement('div');p.className='pivot';
+  for(let x=0;x<n;x++)for(let y=0;y<n;y++)for(let z=0;z<n;z++){
+   if(n==3&&x==1&&y==1&&z==1)continue;
+   let c=document.createElement('div');c.className='cubie';c.style.cssText=`width:${sz}px;height:${sz}px;margin:${-hf}px 0 0 ${-hf}px;transform:translate3d(${(x-of)*sz}px,${(y-of)*sz}px,${(z-of)*sz}px)`;
+   [[0,y==0,`rotateX(90deg) translateZ(${hf}px)`],[3,y==n-1,`rotateX(-90deg) translateZ(${hf}px)`],[2,z==n-1,`translateZ(${hf}px)`],[5,z==0,`rotateY(180deg) translateZ(${hf}px)`],[4,x==0,`rotateY(-90deg) translateZ(${hf}px)`],[1,x==n-1,`rotateY(90deg) translateZ(${hf}px)`]].forEach(([f,sh,tf])=>{
+    let fe=document.createElement('div');fe.className='cface';fe.style.cssText=`width:${sz}px;height:${sz}px;transform:${tf}`;
+    if(sh){let i=sIdx(n,x,y,z,f),sk=document.createElement('div');sk.className='stk';sk.style.background=COL[this.s[f][i]].h;
+     sk.onclick=ev=>{if(this.dr)return;ev.stopPropagation();if(this.paint)this.cb(f,i);else this.cb(ev.shiftKey||tapCCW?F[f]+"'":F[f])};
+     fe.appendChild(sk)}
+    c.appendChild(fe)});
+   if(piv&&piv.m({x,y,z},n))p.appendChild(c);else this.el.appendChild(c);
+  }
+  if(piv){this.el.appendChild(p);return p}
+ }
+ anim(m,ms=160){return new Promise(res=>{let info=axisInfo(m[0]),deg=(m[1]=='2'?180:m[1]=="'"?-90:90)*info.s,p=this.draw(info);void p.offsetWidth;p.style.transition=`transform ${ms}ms ease`;p.style.transform=`rotate${info.a}(${deg}deg)`;setTimeout(()=>{this.s=mv(this.s,this.n,m);this.draw();res()},ms+20)})}
+}
+
+let pSize=3,pMode='idle',pUndo=[],t0=0,raf=0,busy=0,sSize=3,selCol=0,solHist=[],solMoves=[],sBusy=0,pTimer=0;
+let sc={b3:null,b2:null};try{sc=JSON.parse(localStorage.getItem('sf_sc'))||sc}catch{}
+const fmt=ms=>ms==null?(lang=='th'?'ยังไม่มี':'None'):(ms/1000).toFixed(2)+'s';
+const pCube=new C3D(document.getElementById('play-cube'),document.getElementById('play-stage'),m=>doMove(m,1),0);
+const sCube=new C3D(document.getElementById('solve-cube'),document.getElementById('solve-stage'),(f,i)=>paint(f,i),1);
+
+document.getElementById('move-btns').innerHTML=['U',"U'",'D',"D'",'L',"L'",'R',"R'",'F',"F'",'B',"B'"].map(m=>`<button onclick="doMove('${m}',1)">${m}</button>`).join('');
+function showTab(t){document.getElementById('p-house').classList.toggle('hide',t!='house');document.getElementById('p-solve').classList.toggle('hide',t!='solve');document.getElementById('t-house').classList.toggle('active',t=='house');document.getElementById('t-solve').classList.toggle('active',t=='solve')}
+function toggleDir(){tapCCW=!tapCCW;document.getElementById('btn-dir').textContent=tapCCW?"↺ CCW (')":"↻ CW"}
+function updScores(){document.getElementById('best3').textContent=fmt(sc.b3);document.getElementById('best2').textContent=fmt(sc.b2)}
+function clearScores(){sc={b3:null,b2:null};try{localStorage.removeItem('sf_sc')}catch{};updScores()}
+function setMsg(id,txt,cls=''){let e=document.getElementById(id);e.textContent=txt;e.className=txt?'msg show '+cls:'msg'}
+function updTimer(){document.getElementById('timer').textContent=(lang=='th'?'จับเวลา: ':'Timer: ')+(pMode=='idle'?(lang=='th'?'ยังไม่มี':'None'):pMode=='ready'?'0.00s':fmt(performance.now()-t0))}
+function setPlaySize(n){if(busy)return;pSize=n;document.getElementById('ps3').classList.toggle('active',n==3);document.getElementById('ps2').classList.toggle('active',n==2);resetPlay()}
+function resetPlay(){cancelAnimationFrame(raf);pMode='idle';pUndo=[];pCube.n=pSize;pCube.s=solved(pSize);pCube.draw();document.getElementById('btn-start').textContent=lang=='th'?'เริ่ม':'Start';setMsg('p-msg','');updTimer()}
+function startTimer(){if(pMode=='run')return;pMode='run';t0=performance.now();setMsg('p-msg','');const tk=()=>{if(pMode=='run'){updTimer();raf=requestAnimationFrame(tk)}};raf=requestAnimationFrame(tk)}
+async function onStart(){
+ if(busy)return;
+ if(pMode=='ready'){startTimer();return}
+ busy=1;pUndo=[];setMsg('p-msg',lang=='th'?'กำลังสุ่ม...':'Scrambling...');
+ let len=pSize==3?14:8,last='',pool=['U',"U'",'D',"D'",'L',"L'",'R',"R'",'F',"F'",'B',"B'"];
+ for(let i=0;i<len;i++){let m;do{m=pool[Math.floor(Math.random()*pool.length)]}while(m[0]==last);last=m[0];await pCube.anim(m,75)}
+ busy=0;pMode='ready';document.getElementById('btn-start').textContent=lang=='th'?'เริ่มจับเวลา':'Start Timer';updTimer();
+ setMsg('p-msg',lang=='th'?'สุ่มเสร็จแล้ว! กดเริ่มเพื่อจับเวลา':'Done! Press Start Timer');
+}
+async function doMove(m,u){
+ if(busy)return;if(u&&pMode=='ready')startTimer();busy=1;await pCube.anim(m,140);busy=0;
+ if(u){pUndo.push(inv(m));if(pMode=='run'&&isSol(pCube.s)){cancelAnimationFrame(raf);let ms=performance.now()-t0;pMode='done';let k=pSize==3?'b3':'b2';if(sc[k]==null||ms<sc[k])sc[k]=ms;try{localStorage.setItem('sf_sc',JSON.stringify(sc))}catch{};updScores();document.getElementById('timer').textContent=(lang=='th'?'จับเวลา: ':'Timer: ')+fmt(ms);document.getElementById('btn-start').textContent=lang=='th'?'เริ่ม':'Start';setMsg('p-msg',(lang=='th'?'แก้สำเร็จ! ':'Solved! ')+fmt(ms),'good')}}
+}
+async function undoPlay(){if(!pUndo.length||busy)return;busy=1;await pCube.anim(pUndo.pop(),130);busy=0}
+
+// SOLVE
+function setSolveSize(n){sSize=n;document.getElementById('ss3').classList.toggle('active',n==3);document.getElementById('ss2').classList.toggle('active',n==2);resetSolve()}
+function resetSolve(){clearInterval(pTimer);solHist=[];solMoves=[];sCube.n=sSize;sCube.s=solved(sSize);sCube.draw();document.getElementById('s-ready').classList.remove('show');setMsg('s-err','');renderPal();renderNet()}
+function sampleSolve(){resetSolve();let len=sSize==3?12:7,last='',pool=['U',"U'",'D',"D'",'L',"L'",'R',"R'",'F',"F'",'B',"B'"];for(let i=0;i<len;i++){let m;do{m=pool[Math.floor(Math.random()*pool.length)]}while(m[0]==last);last=m[0];sCube.s=mv(sCube.s,sSize,m);solHist.push(m)}sCube.draw();renderNet();renderPal()}
+function paint(f,i){if(sSize==3&&i==4)return;solHist=[];sCube.s[f][i]=selCol;sCube.draw();renderNet();renderPal();document.getElementById('s-ready').classList.remove('show');setMsg('s-err','')}
+function renderPal(){
+ let cnt=[0,0,0,0,0,0],nd=sSize*sSize;sCube.s.forEach(a=>a.forEach(c=>cnt[c]++));
+ document.getElementById('pal').innerHTML=COL.map((c,i)=>`<button class="sw ${selCol==i?'sel':''}" onclick="selCol=${i};renderPal()"><span class="dot" style="background:${c.h}"></span>${lang=='th'?c.th:c.en} (${cnt[i]}/${nd})</button>`).join('');
+}
+function renderNet(){
+ let ly=[[0,1,2],[4,2,1],[2,2,2],[1,2,3],[5,2,4],[3,3,2]];
+ document.getElementById('net').innerHTML=ly.map(([f,r,c])=>`<div class="nf" style="grid-area:${r}/${c};grid-template-columns:repeat(${sSize},1fr)">${sCube.s[f].map((col,i)=>`<button class="ns" style="background:${COL[col].h}" onclick="paint(${f},${i})"></button>`).join('')}</div>`).join('');
+}
+function startSolve(){
+ setMsg('s-err','');if(isSol(sCube.s)){setMsg('s-err',lang=='th'?'รูบิคแก้เรียบร้อยแล้ว':'Already solved','bad');return}
+ let cnt=[0,0,0,0,0,0],nd=sSize*sSize;sCube.s.forEach(a=>a.forEach(c=>cnt[c]++));
+ if(cnt.some(c=>c!=nd)){setMsg('s-err',lang=='th'?`แต่ละสีต้องมีครบ ${nd} ช่อง`:`Each color needs ${nd}`,'bad');return}
+ if(solHist.length){solMoves=solHist.slice().reverse().map(inv)}
+ else{setMsg('s-err',lang=='th'?'สำหรับโหมดนี้กด "🎲 สุ่มตัวอย่าง" เพื่อสร้างวิธีแก้ทันที หรือใช้เวอร์ชันไฟล์เต็ม Index':'Press Random Sample to generate a guaranteed solution','bad');return}
+ document.getElementById('ready-txt').textContent=(lang=='th'?'เสร็จแล้วดูเลย! ':'Done! Watch now! ')+`(${solMoves.length} moves)`;
+ document.getElementById('sol-chips').innerHTML=solMoves.map((m,i)=>`<span class="chip" id="ch${i}">${m}</span>`).join('');
+ document.getElementById('s-ready').classList.add('show');
+}
+function playSolution(){
+ if(!solMoves.length||sBusy)return;let i=0;clearInterval(pTimer);sBusy=1;
+ pTimer=setInterval(async()=>{
+  if(i>=solMoves.length){clearInterval(pTimer);sBusy=0;return}
+  document.querySelectorAll('.chip').forEach(x=>x.classList.remove('cur'));
+  document.getElementById('ch'+i)?.classList.add('cur');
+  await sCube.anim(solMoves[i++],210);
+ },320);
+}
+function toggleLang(){
+ lang=lang=='th'?'en':'th';
+ document.getElementById('btn-start').textContent=pMode=='ready'?(lang=='th'?'เริ่มจับเวลา':'Start Timer'):(lang=='th'?'เริ่ม':'Start');
+ document.getElementById('btn-reset').textContent=lang=='th'?'รีเซ็ต':'Reset';
+ document.getElementById('lbl-ctrl').textContent=lang=='th'?'ปุ่มขยับรูบิคไปมา':'Cube Controls';
+ document.getElementById('lbl-score').textContent=lang=='th'?'คะแนนความเร็ว':'Speed Score';
+ document.getElementById('lbl-pal').textContent=lang=='th'?'แสดงสี (เลือกสี)':'Colors';
+ document.getElementById('btn-solve').textContent=lang=='th'?'เริ่มแก้':'Start Solve';
+ document.getElementById('btn-watch').textContent=lang=='th'?'▶ เสร็จแล้วดูเลย!':'▶ Done! Watch now!';
+ updTimer();updScores();renderPal();
+}
+updScores();renderPal();renderNet();
+</script>
+</body>
+</html>
